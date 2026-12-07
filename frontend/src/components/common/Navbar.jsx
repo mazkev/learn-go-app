@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import {
   Menu,
   X,
+  LayoutDashboard,
   BookOpen,
   FlaskConical,
   Briefcase,
@@ -22,6 +23,7 @@ import LanguageLogo from "./LanguageLogo";
 import { SUPPORTED_LANGUAGES } from "../../services/languageManager";
 
 const NAV_LINKS = [
+  { id: "dashboard", label: "Overview", shortLabel: "Home", icon: LayoutDashboard },
   { id: "tutorial", label: "Docs & Tutorial", shortLabel: "Docs", icon: BookOpen },
   { id: "labs", label: "Interactive Labs", shortLabel: "Labs", icon: FlaskConical },
   { id: "interview", label: "Interview Prep", shortLabel: "Interview", icon: Briefcase },
@@ -104,8 +106,9 @@ export default function Navbar({
 
             {/* Brand */}
             <button
-              onClick={() => setActiveTab("tutorial")}
+              onClick={() => setActiveTab("dashboard")}
               className="flex items-center gap-2 cursor-pointer select-none group"
+              title="Kembali ke Dashboard Overview"
             >
               <BrandLogo size={26} className="group-hover:scale-105 transition-transform" />
               <span className="font-display font-extrabold text-[15px] md:text-base text-[var(--text-heading)] tracking-tight">

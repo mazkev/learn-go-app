@@ -8,6 +8,7 @@ import { useLearningProgress } from "./store/learningStore";
 import { getLanguageConfig, SUPPORTED_LANGUAGES } from "./services/languageManager";
 
 // Code-split heavy views with React.lazy
+const LearningDashboard = lazy(() => import("./components/dashboard/LearningDashboard"));
 const W3TryItStudio = lazy(() => import("./components/w3layout/W3TryItStudio"));
 const LiveWorkspacePane = lazy(() => import("./components/w3layout/LiveWorkspacePane"));
 const LabsHub = lazy(() => import("./components/labs/LabsHub"));
@@ -21,7 +22,11 @@ const MobileLearningHub = lazy(() => import("./components/mobile/MobileLearningH
 const THEME_STORAGE_KEY = "w3_golearn_theme";
 const LANG_STORAGE_KEY = "w3_active_language";
 const LAST_LESSONS_STORAGE_KEY = "m3_last_lessons_v1";
-const VALID_TABS = new Set(["tutorial", "labs", "interview", "cheatsheet"]);
+const SPLIT_WIDTH_STORAGE_KEY = "m3_split_width_v1";
+const DEFAULT_SPLIT_WIDTH = 460;
+const MIN_SPLIT_WIDTH = 320;
+const MAX_SPLIT_WIDTH = 760;
+const VALID_TABS = new Set(["dashboard", "tutorial", "labs", "interview", "cheatsheet"]);
 const VALID_LANGS = new Set(SUPPORTED_LANGUAGES.map((l) => l.id));
 
 function readLastLessonsMap() {
@@ -82,7 +87,7 @@ function parseHashRoute() {
 export default function App() {
   const initialRoute = useMemo(() => parseHashRoute(), []);
 
-  const [activeTab, setActiveTab] = useState(() => initialRoute?.tab || "tutorial");
+  const [activeTab, setActiveTab] = useState(() => initialRoute?.tab || "dashboard");
   const [mobileTutorialMode, setMobileTutorialMode] = useState("hub"); // "hub" | "reader"
   const [activeLanguage, setActiveLanguage] = useState(() => {
     if (initialRoute?.lang) return initialRoute.lang;
@@ -108,6 +113,16 @@ export default function App() {
     }
     return true;
   });
+  const [splitEditorWidth, setSplitEditorWidth] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem(SPLIT_WIDTH_STORAGE_KEY));
+      if (!isNaN(saved) && saved >= MIN_SPLIT_WIDTH && saved <= MAX_SPLIT_WIDTH) {
+        return saved;
+      }
+    } catch {}
+    return DEFAULT_SPLIT_WIDTH;
+  });
+  const [isResizingSplit, setIsResizingSplit] = useState(false);
   const [workspaceOverrideCode, setWorkspaceOverrideCode] = useState(null);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -200,6 +215,54 @@ export default function App() {
       localStorage.setItem(LANG_STORAGE_KEY, langId);
     } catch {}
     setCurrentLessonId(findValidLessonId(langId, null));
+  }, []);
+
+  const handleSelectLanguageAndOpenTutorial = useCallback((langId) => {
+    handleSelectLanguage(langId);
+    setActiveTab("tutorial");
+    setIsTryItMode(false);
+    setMobileTutorialMode("reader");
+  }, [handleSelectLanguage]);
+
+  // Drag-to-Resize Split-Pane Live Workspace Handler
+  const handleStartSplitResize = useCallback((e) => {
+    e.preventDefault();
+    setIsResizingSplit(true);
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "col-resize";
+
+    const handleMouseMove = (moveEvent) => {
+      const maxAllowed = Math.min(MAX_SPLIT_WIDTH, Math.floor(window.innerWidth * 0.58));
+      const nextWidth = Math.max(
+        MIN_SPLIT_WIDTH,
+        Math.min(maxAllowed, window.innerWidth - moveEvent.clientX)
+      );
+      setSplitEditorWidth(nextWidth);
+    };
+
+    const handleMouseUp = () => {
+      setIsResizingSplit(false);
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+      setSplitEditorWidth((latest) => {
+        try {
+          localStorage.setItem(SPLIT_WIDTH_STORAGE_KEY, String(latest));
+        } catch {}
+        return latest;
+      });
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+  }, []);
+
+  const handleResetSplitWidth = useCallback(() => {
+    setSplitEditorWidth(DEFAULT_SPLIT_WIDTH);
+    try {
+      localStorage.setItem(SPLIT_WIDTH_STORAGE_KEY, String(DEFAULT_SPLIT_WIDTH));
+    } catch {}
   }, []);
 
   const handleSelectLesson = useCallback((lessonId, openReader = false) => {
@@ -325,6 +388,31 @@ export default function App() {
       {/* Main App Body */}
       <div className="flex-1 flex min-w-0 w-full min-h-0 pb-14 md:pb-0">
         <ErrorBoundary key={`${activeTab}_${activeLanguage}_${isTryItMode}`}>
+          {/* Hub 0: Interactive Learning Dashboard (Overview) */}
+          {activeTab === "dashboard" && (
+            <main className="flex-1 min-w-0 overflow-y-auto">
+              <Suspense fallback={<LoadingSpinner message="Memuat Learning Dashboard..." />}>
+                <LearningDashboard
+                  activeLanguage={activeLanguage}
+                  currentLessonId={currentLessonId}
+                  progress={progress}
+                  onSelectLanguageAndOpen={handleSelectLanguageAndOpenTutorial}
+                  onContinueLearning={() => {
+                    setActiveTab("tutorial");
+                    setIsTryItMode(false);
+                    setMobileTutorialMode("reader");
+                  }}
+                  onNavigateTab={(tab) => {
+                    setActiveTab(tab);
+                    setIsTryItMode(false);
+                  }}
+                  onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+                  onOpenStreakModal={() => setIsStreakModalOpen(true)}
+                />
+              </Suspense>
+            </main>
+          )}
+
           {/* Hub 1: Docs + Split-Pane Live Workspace */}
           {activeTab === "tutorial" && (
             <>
@@ -389,17 +477,45 @@ export default function App() {
                     </main>
 
                     {isSplitEditorOpen && (
-                      <div className="hidden lg:block w-[38%] xl:w-[40%] max-w-[580px] min-w-[340px] shrink-0">
-                        <Suspense fallback={<LoadingSpinner message="Memuat Live Workspace..." />}>
-                          <LiveWorkspacePane
-                            initialCode={activeWorkspaceCode}
-                            language={activeLanguage}
-                            theme={theme}
-                            lessonTitle={currentLessonObj?.title || ""}
-                            onClose={() => setIsSplitEditorOpen(false)}
+                      <>
+                        {/* Resizable Drag Handle (Double-click to reset) */}
+                        <div
+                          onMouseDown={handleStartSplitResize}
+                          onDoubleClick={handleResetSplitWidth}
+                          title="Geser untuk mengatur lebar Live Editor (Klik 2x untuk reset)"
+                          className={`hidden lg:flex w-1.5 shrink-0 cursor-col-resize items-center justify-center group transition-colors select-none ${
+                            isResizingSplit
+                              ? "bg-[var(--accent)]"
+                              : "bg-transparent hover:bg-[var(--accent-border)]"
+                          }`}
+                        >
+                          <div
+                            className={`w-[2px] h-10 rounded-full transition-colors ${
+                              isResizingSplit
+                                ? "bg-white"
+                                : "bg-[var(--border-strong)] group-hover:bg-[var(--accent)]"
+                            }`}
                           />
-                        </Suspense>
-                      </div>
+                        </div>
+
+                        <div
+                          className="hidden lg:block shrink-0 relative"
+                          style={{ width: `${splitEditorWidth}px` }}
+                        >
+                          {isResizingSplit && (
+                            <div className="absolute inset-0 z-50 cursor-col-resize bg-transparent" />
+                          )}
+                          <Suspense fallback={<LoadingSpinner message="Memuat Live Workspace..." />}>
+                            <LiveWorkspacePane
+                              initialCode={activeWorkspaceCode}
+                              language={activeLanguage}
+                              theme={theme}
+                              lessonTitle={currentLessonObj?.title || ""}
+                              onClose={() => setIsSplitEditorOpen(false)}
+                            />
+                          </Suspense>
+                        </div>
+                      </>
                     )}
                   </div>
                 </div>
