@@ -44,6 +44,33 @@ export async function executeSqlCode(rawCode) {
   }
 }
 
+let cachedSchemaSnapshot = null;
+
+/**
+ * Mengembalikan metadata seluruh tabel pre-seeded untuk Database Schema Inspector UI
+ */
+export function getSeededDatabaseSchema() {
+  if (cachedSchemaSnapshot) return cachedSchemaSnapshot;
+  const engine = new SqlEngine();
+  const tables = [];
+  for (const [, tbl] of engine.tables.entries()) {
+    tables.push({
+      name: tbl.name,
+      rowCount: tbl.rows.length,
+      columns: tbl.columns.map((c) => ({
+        name: c.name,
+        type: c.type,
+        isPrimaryKey: Boolean(c.isPrimaryKey),
+        isNotNull: Boolean(c.isNotNull),
+      })),
+      sampleRows: tbl.rows.slice(0, 3),
+    });
+  }
+  tables.sort((a, b) => a.name.localeCompare(b.name));
+  cachedSchemaSnapshot = tables;
+  return cachedSchemaSnapshot;
+}
+
 
 /**
  * Normalisasi Baris Data: Pre-compute lowercase map untuk O(1) instant column access

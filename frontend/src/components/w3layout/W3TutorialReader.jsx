@@ -22,6 +22,8 @@ import {
   Square,
   Clock,
   Compass,
+  PanelRightOpen,
+  PanelRightClose,
 } from "lucide-react";
 import { ROADMAP_MODULES } from "../../data/curriculum";
 import { executeMultiCode } from "../../services/languageManager";
@@ -256,6 +258,8 @@ export default function W3TutorialReader({
   modules = ROADMAP_MODULES,
   activeLanguage = "go",
   onBackToMobileHub,
+  isSplitEditorOpen = false,
+  onToggleSplitEditor,
 }) {
   const { currentModule, currentLesson, prevLesson, nextLesson } = useMemo(() => {
     let mod = null;
@@ -553,10 +557,26 @@ export default function W3TutorialReader({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onToggleSplitEditor && (
+            <button
+              onClick={onToggleSplitEditor}
+              className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
+                isSplitEditorOpen
+                  ? "accent-soft"
+                  : "bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-heading)] hover:border-[var(--accent-border)]"
+              }`}
+              title="Toggle Live Editor Split-Pane (Ctrl + \)"
+            >
+              {isSplitEditorOpen ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
+              <span>{isSplitEditorOpen ? "Sembunyikan Editor" : "Live Editor"}</span>
+            </button>
+          )}
+
           {prevLesson && (
             <button
               onClick={() => onSelectLesson(prevLesson.id)}
               className="w3-nav-btn cursor-pointer"
+              title="Pelajaran Sebelumnya (Alt + ←)"
             >
               <ChevronLeft size={14} /> <span>Prev</span>
             </button>
@@ -566,6 +586,7 @@ export default function W3TutorialReader({
             <button
               onClick={() => onSelectLesson(nextLesson.id)}
               className="w3-nav-btn cursor-pointer"
+              title="Pelajaran Berikutnya (Alt + →)"
             >
               <span>Next</span> <ChevronRight size={14} />
             </button>
@@ -720,7 +741,7 @@ export default function W3TutorialReader({
             onClick={() => onOpenTryIt(currentLesson.codeSnippet)}
             className="px-3.5 py-2 rounded-lg bg-[var(--bg-surface-subtle)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] text-[var(--text-heading)] text-xs md:text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <span>Buka di TryIt Studio</span>
+            <span>Load ke Live Editor</span>
             <ChevronRight size={13} />
           </button>
         </div>
