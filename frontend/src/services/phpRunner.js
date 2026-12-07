@@ -1,13 +1,24 @@
 /**
  * PHP 8+ Runner Service
- * Engine eksekusi PHP 8.2+ via Piston Cloud Execution Sandbox + In-Browser Fallback Emulator.
+ * Engine eksekusi PHP 8.3 via Wandbox Cloud Execution Sandbox + In-Browser Fallback Emulator.
  */
 
-const PISTON_API_URL = "https://emkc.org/api/v2/piston/execute";
+const WANDBOX_API_URL = "https://wandbox.org/api/compile.json";
+const PHP_COMPILER = "php-8.3.12";
 
-export async function executePhpCode(rawCode) {
+export async function executePhpCode(rawCode, stdin = "") {
   const startTime = performance.now();
   const code = (rawCode || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+  if (!code.trim()) {
+    return {
+      success: false,
+      output: "Kode PHP kosong. Silakan tulis kode PHP terlebih dahulu.",
+      isError: true,
+      executionTime: "0.00s",
+      source: "PHP Pre-compiler",
+    };
+  }
 
   // Ensure code has <?php tag
   let runnableCode = code.trim();
@@ -15,23 +26,18 @@ export async function executePhpCode(rawCode) {
     runnableCode = "<?php\n" + runnableCode;
   }
 
-  // 1. Try Piston Public Cloud Sandbox (PHP 8.2+)
+  // 1. Eksekusi melalui Wandbox Cloud Sandbox (PHP 8.3)
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const timeoutId = setTimeout(() => controller.abort(), 4500);
 
-    const response = await fetch(PISTON_API_URL, {
+    const response = await fetch(WANDBOX_API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        language: "php",
-        version: "8.2.3",
-        files: [
-          {
-            name: "index.php",
-            content: runnableCode,
-          },
-        ],
+        compiler: PHP_COMPILER,
+        code: runnableCode,
+        stdin: stdin || "",
       }),
       signal: controller.signal,
     });
@@ -40,23 +46,33 @@ export async function executePhpCode(rawCode) {
 
     if (response.ok) {
       const data = await response.json();
-      const runResult = data.run || {};
-      const output = (runResult.stdout || runResult.stderr || runResult.output || "").trim();
       const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
 
-      if (output || runResult.code === 0) {
-        const isError = runResult.code !== 0 && !runResult.stdout;
+      const stdout = (data.program_output || "").trim();
+      const stderr = (data.program_error || data.compiler_error || "").trim();
+      const hasError = data.status !== "0" || Boolean(stderr && !stdout);
+
+      if (hasError) {
+        const cleanedErr = (stderr || stdout || "PHP runtime error").replace(/prog\.php/g, "index.php");
         return {
-          success: !isError,
-          output: output || "Program PHP selesai dijalankan (tanpa output teks).",
-          isError,
+          success: false,
+          output: cleanedErr,
+          isError: true,
           executionTime: `${elapsed}s`,
-          source: `PHP v${data.version || "8.2"} Engine`,
+          source: "PHP 8.3 Cloud Engine (Wandbox)",
         };
       }
+
+      return {
+        success: true,
+        output: stdout || "Program PHP selesai dijalankan (tanpa output teks).",
+        isError: false,
+        executionTime: `${elapsed}s`,
+        source: "PHP 8.3 Cloud Engine (Wandbox)",
+      };
     }
-  } catch (err) {
-    console.warn("PHP Piston sandbox offline, beralih ke local fallback emulator:", err.message);
+  } catch {
+    // Timeout atau offline -> fallback otomatis ke local emulator
   }
 
   // 2. Local Fallback PHP Emulator
@@ -68,13 +84,13 @@ function runPhpLocalFallback(code, startTime) {
 
   try {
     // Strip <?php and ?>
-    let clean = code.replace(/<\?php/g, "").replace(/\?>/g, "").trim();
+    const clean = code.replace(/<\?php/g, "").replace(/\?>/g, "").trim();
 
     // Emulate simple PHP echo and string formatting
     const lines = clean.split("\n");
     const scope = {};
 
-    for (let rawLine of lines) {
+    for (const rawLine of lines) {
       const line = rawLine.trim();
       if (!line || line.startsWith("//") || line.startsWith("#")) continue;
 
@@ -83,12 +99,14 @@ function runPhpLocalFallback(code, startTime) {
       if (assignMatch) {
         const [, varName, expr] = assignMatch;
         try {
-          // Evaluate simple numbers/strings
           if (expr.startsWith('"') && expr.endsWith('"')) {
             let val = expr.slice(1, -1);
-            // Replace $vars inside double quotes
-            val = val.replace(/\$([a-zA-Z0-9_]+)/g, (_, name) => scope[name] !== undefined ? scope[name] : "");
+            val = val.replace(/\$([a-zA-Z0-9_]+)/g, (_, name) =>
+              scope[name] !== undefined ? scope[name] : ""
+            );
             scope[varName] = val;
+          } else if (expr.startsWith("'") && expr.endsWith("'")) {
+            scope[varName] = expr.slice(1, -1);
           } else if (!isNaN(Number(expr))) {
             scope[varName] = Number(expr);
           } else {
@@ -101,9 +119,10 @@ function runPhpLocalFallback(code, startTime) {
       // Match echo statements
       if (line.startsWith("echo ")) {
         let echoContent = line.slice(5).replace(/;$/, "").trim();
-        // Replace variable tokens
-        echoContent = echoContent.replace(/\$([a-zA-Z0-9_]+)/g, (_, name) => scope[name] !== undefined ? scope[name] : "");
-        echoContent = echoContent.replace(/"/g, "").replace(/\\n/g, "\n");
+        echoContent = echoContent.replace(/\$([a-zA-Z0-9_]+)/g, (_, name) =>
+          scope[name] !== undefined ? scope[name] : ""
+        );
+        echoContent = echoContent.replace(/["']/g, "").replace(/\\n/g, "\n");
         logs.push(echoContent);
       }
     }

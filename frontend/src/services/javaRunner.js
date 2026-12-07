@@ -5,6 +5,8 @@
  * 2. In-Browser Advanced Local Java OOP Interpreter & Runtime Evaluator (Offline-friendly)
  */
 
+import { runInSandbox } from "./sandboxWorker.js";
+
 const WANDBOX_API_URL = "https://wandbox.org/api/compile.json";
 const PRIMARY_COMPILER = "openjdk-jdk-22+36";
 
@@ -127,7 +129,7 @@ async function executeViaWandbox(code, stdin, startTime) {
 /**
  * Local In-Browser Java Runtime & OOP Evaluator
  */
-function runLocalJavaInterpreter(code, startTime, stdin = "") {
+async function runLocalJavaInterpreter(code, startTime, stdin = "") {
   const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
   const trimmed = code.trim();
 
@@ -152,31 +154,28 @@ function runLocalJavaInterpreter(code, startTime, stdin = "") {
     };
   }
 
-  const outputLines = [];
-
   try {
     const jsExecutable = translateJavaToExecutableJS(code, stdin);
 
-    const out = {
-      println: (...args) => {
-        outputLines.push(args.join(" "));
-      },
-      print: (...args) => {
-        if (outputLines.length === 0) {
-          outputLines.push(args.join(""));
-        } else {
-          outputLines[outputLines.length - 1] += args.join("");
-        }
-      },
-      printf: (format, ...args) => {
-        outputLines.push(formatJavaPrintf(format, ...args));
-      },
-    };
+    const sandboxResult = await runInSandbox({
+      mode: "java",
+      code: jsExecutable,
+      timeoutMs: 3500,
+    });
 
-    const runFn = new Function("out", jsExecutable);
-    runFn(out);
+    const finalElapsed = ((performance.now() - startTime) / 1000).toFixed(2);
 
-    let finalOutput = outputLines.join("\n");
+    if (!sandboxResult.ok) {
+      return {
+        success: false,
+        output: `Main.java: runtime error: ${sandboxResult.errorMessage}`,
+        isError: true,
+        executionTime: `${finalElapsed}s`,
+        source: "Java In-Browser Sandbox Worker",
+      };
+    }
+
+    let finalOutput = (sandboxResult.outputLines || []).join("\n");
     if (!finalOutput.trim()) {
       finalOutput = "Program exited normally with status 0 (no output produced).";
     }
@@ -185,7 +184,7 @@ function runLocalJavaInterpreter(code, startTime, stdin = "") {
       success: true,
       output: finalOutput,
       isError: false,
-      executionTime: `${elapsed}s`,
+      executionTime: `${finalElapsed}s`,
       source: "Java In-Browser OOP Engine",
     };
   } catch (err) {

@@ -4,6 +4,8 @@
  * CORS-safe cloud runner, dan local Go simulation engine.
  */
 
+import { runInSandbox } from "./sandboxWorker.js";
+
 export async function executeGoCode(rawCode) {
   const startTime = performance.now();
 
@@ -77,7 +79,7 @@ export async function executeGoCode(rawCode) {
 /**
  * Advanced Go Interpreter & Runtime Evaluator
  */
-function runAdvancedGoInterpreter(code, startTime) {
+async function runAdvancedGoInterpreter(code, startTime) {
   const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
   const trimmed = code.trim();
 
@@ -102,47 +104,37 @@ function runAdvancedGoInterpreter(code, startTime) {
     };
   }
 
-  const outputLines = [];
-  const deferLogs = [];
-
-  // Evaluasi dinamis JS Context
+  // Evaluasi dinamis di Isolated Web Worker Sandbox
   try {
     const jsExecutable = translateGoToExecutableJS(code);
-    const sandboxConsole = {
-      log: (...args) => {
-        outputLines.push(args.join(" "));
-      },
-      printf: (format, ...args) => {
-        outputLines.push(formatPrintf(format, ...args));
-      },
-      defer: (msg) => {
-        deferLogs.push(msg);
-      },
-    };
-
-    const executeFunction = new Function("console", "fmt", jsExecutable);
-    executeFunction(sandboxConsole, {
-      Println: (...args) => sandboxConsole.log(...args),
-      Printf: (fmtStr, ...args) => sandboxConsole.printf(fmtStr, ...args),
-      Print: (...args) => outputLines.push(args.join("")),
-      Fprintln: (w, ...args) => sandboxConsole.log(...args),
-      Fprintf: (w, fmtStr, ...args) => sandboxConsole.printf(fmtStr, ...args),
+    const sandboxResult = await runInSandbox({
+      mode: "go",
+      code: jsExecutable,
+      timeoutMs: 3500,
     });
 
-    if (deferLogs.length > 0) {
-      outputLines.push(...deferLogs.reverse());
+    const finalElapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+
+    if (sandboxResult.timedOut) {
+      return {
+        success: false,
+        output: sandboxResult.errorMessage,
+        isError: true,
+        executionTime: `${finalElapsed}s`,
+        source: "Go Sandbox Worker (Local)",
+      };
     }
 
-    if (outputLines.length > 0) {
+    if (sandboxResult.ok && sandboxResult.outputLines && sandboxResult.outputLines.length > 0) {
       return {
         success: true,
-        output: outputLines.join("\n"),
+        output: sandboxResult.outputLines.join("\n"),
         isError: false,
-        executionTime: `${elapsed}s`,
+        executionTime: `${finalElapsed}s`,
         source: "Go Runtime Engine (Local)",
       };
     }
-  } catch (err) {
+  } catch {
     // Fallback line analyzer
   }
 
