@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import LanguageLogo from "../common/LanguageLogo";
+import { SUPPORTED_LANGUAGES } from "../../services/languageManager";
 
 export default function MobileLearningHub({
   activeLanguage = "go",
@@ -31,21 +32,19 @@ export default function MobileLearningHub({
 }) {
   const [expandedModuleId, setExpandedModuleId] = useState(modules[0]?.id || "");
 
-  const languages = [
-    { id: "go", name: "Go", color: "#00ADD8" },
-    { id: "java", name: "Java", color: "#f89820" },
-    { id: "python", name: "Python", color: "#3776AB" },
-    { id: "javascript", name: "JS/TS", color: "#E5A00D" },
-    { id: "php", name: "PHP", color: "#8892BF" },
-    { id: "sql", name: "SQL", color: "#336791" },
-  ];
+  const languages = SUPPORTED_LANGUAGES.map((lang) => ({
+    id: lang.id,
+    name: lang.shortName || lang.name.split(" ")[0],
+    color: lang.color,
+  }));
 
   const currentLang = languages.find((l) => l.id === activeLanguage) || languages[0];
-  const allLessons = modules.flatMap((m) => m.lessons);
+  const allLessons = modules.flatMap((m) => m.lessons || []);
   const currentLesson = allLessons.find((l) => l.id === currentLessonId) || allLessons[0];
-  const completedCount = progress.completedLessons.length;
+  const completedSet = new Set(progress?.completedLessons || []);
+  const completedCount = allLessons.filter((l) => completedSet.has(l.id)).length;
   const progressPercent = Math.min(100, Math.round((completedCount / Math.max(1, allLessons.length)) * 100));
-  const userLevel = Math.floor(progress.totalXP / 300) + 1;
+  const userLevel = Math.floor((progress?.totalXP || 0) / 300) + 1;
 
   const toggleModule = (modId) => {
     setExpandedModuleId((prev) => (prev === modId ? "" : modId));

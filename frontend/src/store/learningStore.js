@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
-import { ROADMAP_MODULES } from "../data/curriculum";
+import { SUPPORTED_LANGUAGES } from "../services/languageManager";
+
+const ALL_LANGUAGE_MODULES = SUPPORTED_LANGUAGES.flatMap((lang) => lang.modules || []);
 
 const STORAGE_KEY = "golearn_user_progress_v1";
 
@@ -113,9 +115,10 @@ export function useLearningProgress() {
       const nextCompleted = [...prev.completedLessons, lessonId];
       const nextXP = prev.totalXP + xpReward;
 
-      // Cek apakah ada badge baru
+      // Cek apakah ada badge baru di seluruh bahasa (Go, Java, Python, JS, PHP, SQL)
       const newBadges = [...prev.badges];
-      ROADMAP_MODULES.forEach((mod) => {
+      ALL_LANGUAGE_MODULES.forEach((mod) => {
+        if (!mod.badge || !Array.isArray(mod.lessons) || mod.lessons.length === 0) return;
         const allDone = mod.lessons.every((l) => nextCompleted.includes(l.id));
         if (allDone && !newBadges.includes(mod.badge)) {
           newBadges.push(mod.badge);

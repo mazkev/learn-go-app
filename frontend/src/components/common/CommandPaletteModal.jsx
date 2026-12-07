@@ -14,12 +14,8 @@ import {
   Sparkles,
   Command,
 } from "lucide-react";
-import { ROADMAP_MODULES } from "../../data/curriculum";
-import { JAVA_MODULES } from "../../data/javaCurriculum";
-import { PYTHON_MODULES } from "../../data/pythonCurriculum";
-import { JS_MODULES } from "../../data/jsCurriculum";
-import { PHP_MODULES } from "../../data/phpCurriculum";
 import { CHEATSHEET_CATEGORIES } from "../../data/curriculum";
+import { SUPPORTED_LANGUAGES } from "../../services/languageManager";
 import LanguageLogo from "./LanguageLogo";
 
 export default function CommandPaletteModal({
@@ -51,78 +47,25 @@ export default function CommandPaletteModal({
   const allItems = React.useMemo(() => {
     const items = [];
 
-    // 1. Quick Actions
+    // 1. Quick Actions (Dynamic from SUPPORTED_LANGUAGES)
+    SUPPORTED_LANGUAGES.forEach((lang) => {
+      items.push({
+        id: `action-lang-${lang.id}`,
+        type: "action",
+        lang: lang.id,
+        category: "Aksi Cepat",
+        title: `Ganti Bahasa ke ${lang.name}`,
+        subtitle: lang.tagline || `Aktifkan kurikulum dan runtime ${lang.shortName}`,
+        badge: "Bahasa",
+        action: () => {
+          onSelectLanguage(lang.id);
+          setActiveTab("tutorial");
+          onClose();
+        },
+      });
+    });
+
     items.push(
-      {
-        id: "action-lang-go",
-        type: "action",
-        lang: "go",
-        category: "Aksi Cepat",
-        title: "Ganti Bahasa ke Go (Golang)",
-        subtitle: "Aktifkan kurikulum dan runtime Golang",
-        badge: "Bahasa",
-        action: () => {
-          onSelectLanguage("go");
-          setActiveTab("tutorial");
-          onClose();
-        },
-      },
-      {
-        id: "action-lang-java",
-        type: "action",
-        lang: "java",
-        category: "Aksi Cepat",
-        title: "Ganti Bahasa ke Java (OOP & Spring)",
-        subtitle: "Aktifkan kurikulum dan runtime Java",
-        badge: "Bahasa",
-        action: () => {
-          onSelectLanguage("java");
-          setActiveTab("tutorial");
-          onClose();
-        },
-      },
-      {
-        id: "action-lang-python",
-        type: "action",
-        lang: "python",
-        category: "Aksi Cepat",
-        title: "Ganti Bahasa ke Python 3",
-        subtitle: "Aktifkan kurikulum dan runtime Python",
-        badge: "Bahasa",
-        action: () => {
-          onSelectLanguage("python");
-          setActiveTab("tutorial");
-          onClose();
-        },
-      },
-      {
-        id: "action-lang-javascript",
-        type: "action",
-        lang: "javascript",
-        category: "Aksi Cepat",
-        title: "Ganti Bahasa ke JavaScript / TypeScript",
-        subtitle: "Aktifkan kurikulum dan runtime JS/TS modern",
-        badge: "Bahasa",
-        action: () => {
-          onSelectLanguage("javascript");
-          setActiveTab("tutorial");
-          onClose();
-        },
-      },
-      {
-        id: "action-lang-php",
-        type: "action",
-        lang: "php",
-        category: "Aksi Cepat",
-        title: "Ganti Bahasa ke PHP 8 & Laravel",
-        subtitle: "Aktifkan kurikulum dan runtime PHP 8 & Laravel 11",
-        badge: "Bahasa",
-        action: () => {
-          onSelectLanguage("php");
-          setActiveTab("tutorial");
-          onClose();
-        },
-      },
       {
         id: "action-toggle-theme",
         type: "action",
@@ -196,107 +139,25 @@ export default function CommandPaletteModal({
       });
     });
 
-    // 4. Go Lessons
-    ROADMAP_MODULES.forEach((mod) => {
-      mod.lessons.forEach((l) => {
-        items.push({
-          id: `lesson-go-${l.id}`,
-          type: "lesson",
-          lang: "go",
-          category: `Go: ${mod.title}`,
-          title: l.title,
-          subtitle: l.summary,
-          badge: "Go Lesson",
-          action: () => {
-            onSelectLanguage("go");
-            setActiveTab("tutorial");
-            onSelectLesson(l.id);
-            onClose();
-          },
-        });
-      });
-    });
-
-    // 5. Java Lessons
-    JAVA_MODULES.forEach((mod) => {
-      mod.lessons.forEach((l) => {
-        items.push({
-          id: `lesson-java-${l.id}`,
-          type: "lesson",
-          lang: "java",
-          category: `Java: ${mod.title}`,
-          title: l.title,
-          subtitle: l.summary,
-          badge: "Java Lesson",
-          action: () => {
-            onSelectLanguage("java");
-            setActiveTab("tutorial");
-            onSelectLesson(l.id);
-            onClose();
-          },
-        });
-      });
-    });
-
-    // 6. Python Lessons
-    PYTHON_MODULES.forEach((mod) => {
-      mod.lessons.forEach((l) => {
-        items.push({
-          id: `lesson-python-${l.id}`,
-          type: "lesson",
-          lang: "python",
-          category: `Python: ${mod.title}`,
-          title: l.title,
-          subtitle: l.summary,
-          badge: "Python Lesson",
-          action: () => {
-            onSelectLanguage("python");
-            setActiveTab("tutorial");
-            onSelectLesson(l.id);
-            onClose();
-          },
-        });
-      });
-    });
-
-    // 7. JavaScript / TypeScript Lessons
-    JS_MODULES.forEach((mod) => {
-      mod.lessons.forEach((l) => {
-        items.push({
-          id: `lesson-js-${l.id}`,
-          type: "lesson",
-          lang: "javascript",
-          category: `JS/TS: ${mod.title}`,
-          title: l.title,
-          subtitle: l.summary,
-          badge: "JS/TS Lesson",
-          action: () => {
-            onSelectLanguage("javascript");
-            setActiveTab("tutorial");
-            onSelectLesson(l.id);
-            onClose();
-          },
-        });
-      });
-    });
-
-    // 8. PHP 8 & Laravel Lessons
-    PHP_MODULES.forEach((mod) => {
-      mod.lessons.forEach((l) => {
-        items.push({
-          id: `lesson-php-${l.id}`,
-          type: "lesson",
-          lang: "php",
-          category: `PHP: ${mod.title}`,
-          title: l.title,
-          subtitle: l.summary,
-          badge: "PHP Lesson",
-          action: () => {
-            onSelectLanguage("php");
-            setActiveTab("tutorial");
-            onSelectLesson(l.id);
-            onClose();
-          },
+    // 4. All Language Lessons (Dynamic from SUPPORTED_LANGUAGES: Go, Java, Python, JS/TS, PHP, SQL)
+    SUPPORTED_LANGUAGES.forEach((lang) => {
+      (lang.modules || []).forEach((mod) => {
+        (mod.lessons || []).forEach((l) => {
+          items.push({
+            id: `lesson-${lang.id}-${l.id}`,
+            type: "lesson",
+            lang: lang.id,
+            category: `${lang.shortName}: ${mod.title}`,
+            title: l.title,
+            subtitle: l.summary,
+            badge: `${lang.shortName} Lesson`,
+            action: () => {
+              onSelectLanguage(lang.id);
+              setActiveTab("tutorial");
+              onSelectLesson(l.id);
+              onClose();
+            },
+          });
         });
       });
     });

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from "react";
-import { Search, CheckCircle, ChevronDown, ChevronRight, BookOpen, X } from "lucide-react";
+import { Search, CheckCircle, ChevronDown, ChevronRight, X } from "lucide-react";
 import { ROADMAP_MODULES } from "../../data/curriculum";
 import LanguageLogo from "../common/LanguageLogo";
 
@@ -36,6 +36,13 @@ export default function W3Sidebar({
     }).filter((mod) => mod.lessons.length > 0);
   }, [searchQuery, modules]);
 
+  const { completedInLanguage, totalInLanguage } = useMemo(() => {
+    const allLessons = modules.flatMap((m) => m.lessons || []);
+    const completedSet = new Set(progress?.completedLessons || []);
+    const completed = allLessons.filter((l) => completedSet.has(l.id)).length;
+    return { completedInLanguage: completed, totalInLanguage: allLessons.length };
+  }, [modules, progress?.completedLessons]);
+
   const handleLessonClick = (lessonId) => {
     onSelectLesson(lessonId);
     if (onCloseMobile) {
@@ -67,7 +74,7 @@ export default function W3Sidebar({
             </span>
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-mono theme-muted">
-                {progress.completedLessons.length}/{modules.flatMap((m) => m.lessons).length} Selesai
+                {completedInLanguage}/{totalInLanguage} Selesai
               </span>
               <button
                 onClick={onCloseMobile}

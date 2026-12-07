@@ -3,6 +3,7 @@ import Navbar from "./components/common/Navbar";
 import W3Sidebar from "./components/w3layout/W3Sidebar";
 import W3TutorialReader from "./components/w3layout/W3TutorialReader";
 import LoadingSpinner from "./components/common/LoadingSpinner";
+import ErrorBoundary from "./components/common/ErrorBoundary";
 import { useLearningProgress } from "./store/learningStore";
 import { getLanguageConfig } from "./services/languageManager";
 
@@ -67,7 +68,6 @@ export default function App() {
     progress,
     markLessonComplete,
     recordQuizResult,
-    saveUserCode,
     importProgress,
     resetAllProgress,
   } = useLearningProgress();
@@ -122,7 +122,7 @@ export default function App() {
   // Dynamic SEO Page Title and Description based on active view
   useEffect(() => {
     let title = "M3.learn • Platform Belajar Pemrograman & Arsitektur Interaktif";
-    let desc = "Platform interaktif belajar Go, Java, Python, JavaScript, dan PHP 8 secara mendalam.";
+    let desc = "Platform interaktif belajar Go, Java, Python, JavaScript, PHP 8, dan SQL secara mendalam.";
 
     if (activeTab === "tutorial") {
       let lessonTitle = "";
@@ -179,6 +179,7 @@ export default function App() {
 
       {/* Main App Body */}
       <div className="flex-1 flex min-h-0 pb-14 md:pb-0">
+        <ErrorBoundary key={`${activeTab}_${activeLanguage}_${isTryItMode}`}>
         {/* Hub 1: W3 Tutorial Mode */}
         {activeTab === "tutorial" && (
           <>
@@ -285,6 +286,7 @@ export default function App() {
             </Suspense>
           </main>
         )}
+        </ErrorBoundary>
       </div>
 
       {/* Backup & Sync Modal */}

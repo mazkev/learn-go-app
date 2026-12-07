@@ -19,6 +19,7 @@ import {
 
 import BrandLogo from "./BrandLogo";
 import LanguageLogo from "./LanguageLogo";
+import { SUPPORTED_LANGUAGES } from "../../services/languageManager";
 
 const NAV_LINKS = [
   { id: "tutorial", label: "Tutorial", icon: BookOpen },
@@ -27,14 +28,21 @@ const NAV_LINKS = [
   { id: "cheatsheet", label: "Cheatsheet", icon: FileCode },
 ];
 
-const NAV_LANGUAGES = [
-  { id: "go", name: "Go (Golang)", color: "#00ADD8", badge: "34 Pelajaran" },
-  { id: "java", name: "Java (OOP & Spring)", color: "#f89820", badge: "21 Pelajaran" },
-  { id: "python", name: "Python 3", color: "#3776AB", badge: "18 Pelajaran" },
-  { id: "javascript", name: "JavaScript / TS", color: "#E5A00D", badge: "9 Pelajaran" },
-  { id: "php", name: "PHP 8 & Laravel", color: "#8892BF", badge: "9 Pelajaran" },
-  { id: "sql", name: "SQL (Relational DB)", color: "#336791", badge: "16 Pelajaran" },
-];
+const NAV_LANGUAGES = SUPPORTED_LANGUAGES.map((lang) => {
+  const lessonsCount = (lang.modules || []).reduce(
+    (acc, mod) => acc + (mod.lessons?.length || 0),
+    0
+  );
+  return {
+    id: lang.id,
+    name: lang.name,
+    shortName: lang.shortName,
+    color: lang.color,
+    modules: lang.modules || [],
+    lessonsCount,
+    badge: `${lessonsCount} Pelajaran`,
+  };
+});
 
 export default function Navbar({
   activeTab,
@@ -45,7 +53,6 @@ export default function Navbar({
   onToggleSidebar,
   isSidebarOpen,
   onOpenSyncModal,
-  totalLessonsCount = 34,
   activeLanguage = "go",
   onSelectLanguage,
   onOpenCommandPalette,
@@ -54,9 +61,18 @@ export default function Navbar({
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
   const langDropdownRef = useRef(null);
 
-  const completedCount = progress.completedLessons.length;
-  const progressPercent = Math.min(100, Math.round((completedCount / totalLessonsCount) * 100));
-  const userLevel = Math.floor(progress.totalXP / 300) + 1;
+  const currentLang = NAV_LANGUAGES.find((l) => l.id === activeLanguage) || NAV_LANGUAGES[0];
+  const activeLessonIds = new Set(
+    currentLang.modules.flatMap((mod) => (mod.lessons || []).map((l) => l.id))
+  );
+  const completedCount = (progress?.completedLessons || []).filter((id) =>
+    activeLessonIds.has(id)
+  ).length;
+  const progressPercent = Math.min(
+    100,
+    Math.round((completedCount / Math.max(1, currentLang.lessonsCount)) * 100)
+  );
+  const userLevel = Math.floor((progress?.totalXP || 0) / 300) + 1;
   const isLight = theme === "light";
 
   // Close dropdown when clicked outside
@@ -70,7 +86,6 @@ export default function Navbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const currentLang = NAV_LANGUAGES.find((l) => l.id === activeLanguage) || NAV_LANGUAGES[0];
 
   return (
     <>
