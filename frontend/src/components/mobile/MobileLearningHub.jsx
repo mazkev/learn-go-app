@@ -2,18 +2,9 @@ import React, { useState } from "react";
 import {
   Flame,
   Zap,
-  Award,
   Play,
-  CheckCircle2,
-  Lock,
-  BookOpen,
   ChevronRight,
-  Sparkles,
-  ArrowRight,
-  Check,
   ChevronDown,
-  Layers,
-  Code2,
   Compass,
 } from "lucide-react";
 
@@ -28,7 +19,6 @@ export default function MobileLearningHub({
   onSelectLesson,
   progress,
   onOpenStreakModal,
-  onOpenSyncModal,
 }) {
   const [expandedModuleId, setExpandedModuleId] = useState(modules[0]?.id || "");
 

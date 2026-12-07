@@ -68,7 +68,7 @@ export async function executeGoCode(rawCode) {
         };
       }
     }
-  } catch (err) {
+  } catch {
     // CORS atau offline, fallback ke Local Go Engine
   }
 

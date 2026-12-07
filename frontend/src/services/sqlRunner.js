@@ -572,7 +572,6 @@ class SqlEngine {
 
     // 1. Tangani JOIN (INNER JOIN, LEFT JOIN, RIGHT JOIN)
     let joinedRows = mainTable.rows.map(r => ({ ...r }));
-    let currentColumns = [...mainTable.columns];
 
     const joinMatch = restClauses.match(/(?:(INNER|LEFT|RIGHT|FULL)\s+)?JOIN\s+([a-zA-Z0-9_`]+)\s+ON\s+([\s\S]+?)(?=\bWHERE\b|\bGROUP\s+BY\b|\bORDER\s+BY\b|\bLIMIT\b|;|$)/i);
     if (joinMatch) {
@@ -622,7 +621,7 @@ class SqlEngine {
         groups.set("__ALL__", []);
       }
 
-      for (const [key, groupRows] of groups.entries()) {
+      for (const [, groupRows] of groups.entries()) {
         const outRow = {};
         for (const f of fields) {
           const val = this.computeAggregate(f, groupRows);
@@ -859,7 +858,6 @@ class SqlEngine {
       const op = compMatch[2];
       const rightVal = this.parseLiteral(compMatch[3].trim());
       const numRight = Number(rightVal);
-      const isNum = !isNaN(numRight) && typeof rightVal === 'number';
 
       if (op === "=") {
         return (row) => String(this.resolveColValue(row, colName)) === String(rightVal);

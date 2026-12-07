@@ -1,19 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  Search,
-  BookOpen,
-  Cpu,
-  FileCode2,
-  Moon,
-  Sun,
-  Database,
-  Layers,
-  Terminal,
-  X,
-  ArrowRight,
-  Sparkles,
-  Command,
-} from "lucide-react";
+import { Search, X, Sparkles } from "lucide-react";
 import { CHEATSHEET_CATEGORIES } from "../../data/curriculum";
 import { SUPPORTED_LANGUAGES } from "../../services/languageManager";
 import LanguageLogo from "./LanguageLogo";
@@ -21,7 +7,6 @@ import LanguageLogo from "./LanguageLogo";
 export default function CommandPaletteModal({
   isOpen,
   onClose,
-  activeLanguage,
   onSelectLanguage,
   onSelectLesson,
   setActiveTab,

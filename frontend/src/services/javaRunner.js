@@ -36,7 +36,7 @@ export async function executeJavaCode(rawCode, stdin = "") {
     if (cloudResult) {
       return cloudResult;
     }
-  } catch (err) {
+  } catch {
     // Timeout atau offline -> fallback otomatis ke local evaluator
   }
 
@@ -73,7 +73,7 @@ async function executeViaWandbox(code, stdin, startTime) {
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
-  } catch (err) {
+  } catch {
     clearTimeout(timeoutId);
     return null;
   }
@@ -783,16 +783,4 @@ function cleanParamTypes(paramStr) {
       return parts[parts.length - 1];
     })
     .join(", ");
-}
-
-/**
- * Format string printf sederhana
- */
-function formatJavaPrintf(format, ...args) {
-  if (typeof format !== "string") return String(format);
-  let formatted = format;
-  args.forEach((arg) => {
-    formatted = formatted.replace(/%s|%d|%f|%\.?[0-9]*f|%b|%n/, String(arg));
-  });
-  return formatted.replace(/\\n$|%n$/, "");
 }

@@ -1,15 +1,15 @@
-import { ROADMAP_MODULES } from "../data/curriculum";
-import { JAVA_MODULES } from "../data/javaCurriculum";
-import { PYTHON_MODULES } from "../data/pythonCurriculum";
-import { JS_MODULES } from "../data/jsCurriculum";
-import { PHP_MODULES } from "../data/phpCurriculum";
-import { executeGoCode } from "./goRunner";
-import { executeJavaCode } from "./javaRunner";
-import { executePythonCode } from "./pythonRunner";
-import { executeJsCode } from "./jsRunner";
-import { executePhpCode } from "./phpRunner";
-import { executeSqlCode } from "./sqlRunner";
-import { SQL_MODULES } from "../data/sqlCurriculum";
+import { ROADMAP_MODULES } from "../data/curriculum.js";
+import { JAVA_MODULES } from "../data/javaCurriculum.js";
+import { PYTHON_MODULES } from "../data/pythonCurriculum.js";
+import { JS_MODULES } from "../data/jsCurriculum.js";
+import { PHP_MODULES } from "../data/phpCurriculum.js";
+import { executeGoCode } from "./goRunner.js";
+import { executeJavaCode } from "./javaRunner.js";
+import { executePythonCode } from "./pythonRunner.js";
+import { executeJsCode } from "./jsRunner.js";
+import { executePhpCode } from "./phpRunner.js";
+import { executeSqlCode } from "./sqlRunner.js";
+import { SQL_MODULES } from "../data/sqlCurriculum.js";
 
 export const SUPPORTED_LANGUAGES = [
   {
