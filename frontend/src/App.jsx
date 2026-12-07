@@ -84,6 +84,10 @@ export default function App() {
     } catch {}
   }, [theme]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-lang", activeLanguage);
+  }, [activeLanguage]);
+
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === "light" ? "dark" : "light"));
   }, []);
@@ -156,7 +160,7 @@ export default function App() {
   }, [activeTab, activeLanguage, currentLessonId, activeModules, langConfig]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0f172a] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-app)] text-[var(--text-body)]">
       {/* Top Navbar */}
       <Navbar
         activeTab={activeTab}

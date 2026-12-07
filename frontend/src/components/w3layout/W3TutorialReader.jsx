@@ -545,23 +545,21 @@ export default function W3TutorialReader({
       )}
 
       {/* Top Breadcrumb & Navigation */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-white/[0.08] pb-3 md:pb-4">
-        <div className="text-xs font-bold theme-muted flex items-center gap-1.5 flex-wrap">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3.5">
+        <div className="text-xs font-medium text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
           <span>{currentModule.title}</span>
-          <span>&gt;</span>
-          <span className="text-[#04AA6D]">{currentLesson.title}</span>
+          <span className="opacity-50">/</span>
+          <span className="accent-text font-semibold">{currentLesson.title}</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {prevLesson ? (
+        <div className="flex items-center gap-2 shrink-0">
+          {prevLesson && (
             <button
               onClick={() => onSelectLesson(prevLesson.id)}
               className="w3-nav-btn cursor-pointer"
             >
-              <ChevronLeft size={16} /> ❮ Previous
+              <ChevronLeft size={14} /> <span>Prev</span>
             </button>
-          ) : (
-            <div />
           )}
 
           {nextLesson && (
@@ -569,35 +567,35 @@ export default function W3TutorialReader({
               onClick={() => onSelectLesson(nextLesson.id)}
               className="w3-nav-btn cursor-pointer"
             >
-              Next ❯ <ChevronRight size={16} />
+              <span>Next</span> <ChevronRight size={14} />
             </button>
           )}
         </div>
       </div>
 
-      {/* Main Title Header with Modern Typography */}
-      <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] font-mono text-xs font-bold">
-          <BookOpen size={13} />
-          <span>Pelajaran {currentLesson.id}</span>
+      {/* Main Title Header — Editorial Docs Typography */}
+      <div className="space-y-3.5 pt-1">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md accent-soft border font-mono text-[11px] font-semibold">
+          <BookOpen size={12} />
+          <span>Lesson {currentLesson.id}</span>
         </div>
 
-        <h1 className="text-3xl md:text-5xl font-black theme-heading tracking-tight">
+        <h1 className="font-display text-3xl md:text-4xl font-extrabold theme-heading tracking-tight leading-tight">
           {currentLesson.title}
         </h1>
 
-        <p className="text-sm md:text-base theme-muted leading-relaxed font-normal">
+        <p className="text-[15px] md:text-base theme-muted leading-relaxed max-w-3xl">
           {currentLesson.summary}
         </p>
 
-        {/* Lesson Meta Bar: Reading Time + Voice Narrator Controls (100% Offline) */}
-        <div className="flex items-center justify-between gap-3 p-3 rounded-2xl theme-card-subtle border border-slate-200 dark:border-white/10 flex-wrap mt-4">
-          <div className="flex items-center gap-3 text-xs font-mono theme-muted">
-            <span className="flex items-center gap-1.5 font-bold">
-              <Clock size={13} className="text-[#04AA6D]" /> ⏱️ ~{readingTimeMinutes} Menit Baca
+        {/* Lesson Meta Bar: Reading Time + Offline Voice Narrator */}
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] flex-wrap mt-3">
+          <div className="flex items-center gap-3 text-xs font-mono text-[var(--text-muted)]">
+            <span className="flex items-center gap-1.5 font-medium text-[var(--text-body)]">
+              <Clock size={13} className="accent-text" /> ~{readingTimeMinutes} menit baca
             </span>
-            <span className="h-3 w-px bg-slate-300 dark:bg-white/10" />
-            <span className="hidden sm:inline">100% Offline Voice</span>
+            <span className="h-3 w-px bg-[var(--border-strong)]" />
+            <span className="hidden sm:inline">Offline Audio Ready</span>
           </div>
 
           {/* Audio Narrator Button Group */}
@@ -605,33 +603,32 @@ export default function W3TutorialReader({
             {!speechState.isPlaying ? (
               <button
                 onClick={handleStartSpeech}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#04AA6D] hover:bg-[#059862] text-white text-xs font-bold font-mono transition-all cursor-pointer shadow-sm hover:scale-[1.02]"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:border-[var(--accent-border)] text-[var(--text-heading)] hover:text-[var(--accent)] text-xs font-semibold transition-colors cursor-pointer border border-[var(--border-subtle)]"
                 title="Dengarkan narasi suara otomatis materi ini (100% Offline)"
               >
-                <Volume2 size={14} className="fill-white" />
-                <span>Dengarkan Materi 🎧</span>
+                <Volume2 size={13} className="accent-text" />
+                <span>Dengarkan Materi</span>
               </button>
             ) : (
-              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-emerald-500/15 border border-[#04AA6D]/30 animate-fadeIn">
-                {/* Animated Equalizer Wave */}
+              <div className="flex items-center gap-1.5 p-1 rounded-lg accent-soft border">
                 <div className="flex items-end gap-0.5 h-4 px-1.5">
-                  <span className={`w-0.5 bg-[#04AA6D] rounded-full ${speechState.isPaused ? "h-2" : "h-3.5 animate-bounce"}`} />
-                  <span className={`w-0.5 bg-[#04AA6D] rounded-full ${speechState.isPaused ? "h-3" : "h-2 animate-pulse"}`} />
-                  <span className={`w-0.5 bg-[#04AA6D] rounded-full ${speechState.isPaused ? "h-1.5" : "h-4 animate-bounce"}`} />
+                  <span className={`w-0.5 bg-[var(--accent)] rounded-full ${speechState.isPaused ? "h-2" : "h-3.5 animate-bounce"}`} />
+                  <span className={`w-0.5 bg-[var(--accent)] rounded-full ${speechState.isPaused ? "h-3" : "h-2 animate-pulse"}`} />
+                  <span className={`w-0.5 bg-[var(--accent)] rounded-full ${speechState.isPaused ? "h-1.5" : "h-4 animate-bounce"}`} />
                 </div>
 
                 {speechState.isPaused ? (
                   <button
                     onClick={handleStartSpeech}
-                    className="p-1.5 rounded-lg bg-[#04AA6D] text-white hover:bg-[#059862] cursor-pointer"
+                    className="p-1.5 rounded-md w3-btn-green cursor-pointer"
                     title="Lanjutkan Suara"
                   >
-                    <Play size={12} className="fill-white" />
+                    <Play size={12} />
                   </button>
                 ) : (
                   <button
                     onClick={handlePauseSpeech}
-                    className="p-1.5 rounded-lg theme-card text-amber-500 hover:bg-black/5 cursor-pointer"
+                    className="p-1.5 rounded-md theme-card text-amber-500 hover:bg-black/5 cursor-pointer"
                     title="Jeda Suara"
                   >
                     <Pause size={12} />
@@ -640,16 +637,15 @@ export default function W3TutorialReader({
 
                 <button
                   onClick={handleStopSpeech}
-                  className="p-1.5 rounded-lg theme-card text-rose-500 hover:bg-black/5 cursor-pointer"
+                  className="p-1.5 rounded-md theme-card text-rose-500 hover:bg-black/5 cursor-pointer"
                   title="Hentikan Suara"
                 >
                   <Square size={12} className="fill-rose-500" />
                 </button>
 
-                {/* Speed Multiplier Cycle Button */}
                 <button
                   onClick={handleCycleRate}
-                  className="px-2 py-1 rounded-lg bg-white dark:bg-black/40 text-[10px] font-mono font-black text-[#04AA6D] hover:bg-slate-100 cursor-pointer border border-[#04AA6D]/30"
+                  className="px-2 py-1 rounded-md bg-[var(--bg-surface)] text-[10px] font-mono font-bold accent-text cursor-pointer border border-[var(--border-subtle)]"
                   title="Ubah Kecepatan Suara (1.0x / 1.25x / 1.5x)"
                 >
                   {speechState.rate}x
@@ -663,73 +659,98 @@ export default function W3TutorialReader({
       {/* Tutorial Content Body with Rich Typography & Markdown Formatting */}
       <RichContentRenderer content={currentLesson.content} />
 
-      {/* W3 Example Box with BOTH "Run Direct" & "Try it Yourself »" */}
-      <div className="w3-example-box space-y-4 shadow-sm">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base md:text-lg font-black theme-heading flex items-center gap-2">
-            <Code size={18} className="text-[#04AA6D]" />
-            <span>Go Example:</span>
+      {/* Modern Developer Docs Code Example Card */}
+      <div className="w3-example-box space-y-4">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
+          <h3 className="text-sm md:text-[15px] font-bold theme-heading flex items-center gap-2">
+            <Code size={16} className="accent-text" />
+            <span>
+              {activeLanguage === "java"
+                ? "Java Example"
+                : activeLanguage === "python"
+                ? "Python Example"
+                : activeLanguage === "javascript"
+                ? "JavaScript / TS Example"
+                : activeLanguage === "php"
+                ? "PHP Example"
+                : activeLanguage === "sql"
+                ? "SQL Query Example"
+                : "Go Example"}
+            </span>
           </h3>
-          <span className="text-xs font-mono theme-muted">main.go</span>
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[var(--bg-surface-subtle)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+            {activeLanguage === "java"
+              ? "Main.java"
+              : activeLanguage === "python"
+              ? "main.py"
+              : activeLanguage === "javascript"
+              ? "index.js"
+              : activeLanguage === "php"
+              ? "index.php"
+              : activeLanguage === "sql"
+              ? "query.sql"
+              : "main.go"}
+          </span>
         </div>
 
-        <pre className="bg-white dark:bg-[#070d19] text-slate-900 dark:text-emerald-400 p-4 rounded-xl border border-slate-200 dark:border-white/10 font-mono text-xs md:text-sm overflow-x-auto leading-relaxed shadow-inner">
+        <pre className="bg-[#0c0c0e] text-zinc-100 p-4 rounded-xl border border-zinc-800/80 font-mono text-xs md:text-[13px] overflow-x-auto leading-relaxed">
           {currentLesson.codeSnippet}
         </pre>
 
-        {/* Action Buttons: Run Direct vs Try It vs Bedah Kode */}
-        <div className="flex items-center gap-2.5 flex-wrap">
+        {/* Action Buttons: Run Direct vs Bedah Kode vs TryIt */}
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={handleRunExampleDirect}
             disabled={exampleRun.isRunning}
-            className="w3-btn-green px-5 py-2 rounded-lg text-xs md:text-sm font-bold flex items-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
+            className="w3-btn-green px-4 py-2 rounded-lg text-xs md:text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            <Play size={14} className={exampleRun.isRunning ? "animate-spin" : "fill-white"} />
-            <span>{exampleRun.isRunning ? "Menjalankan..." : "⚡ Jalankan di Tempat (Run Direct)"}</span>
+            <Play size={13} className={exampleRun.isRunning ? "animate-spin" : "fill-current"} />
+            <span>{exampleRun.isRunning ? "Menjalankan..." : "Run Code"}</span>
           </button>
 
           <button
             onClick={() => setAnatomyTarget({ code: currentLesson.codeSnippet, title: currentLesson.title })}
-            className="px-4 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-[#04AA6D] border border-[#04AA6D]/30 text-xs md:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            className="px-3.5 py-2 rounded-lg accent-soft border text-xs md:text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer hover:opacity-90"
           >
-            <Sparkles size={14} />
-            <span>🔬 Bedah Kode Ini</span>
+            <Sparkles size={13} />
+            <span>Bedah Kode</span>
           </button>
 
           <button
             onClick={() => onOpenTryIt(currentLesson.codeSnippet)}
-            className="px-4 py-2 rounded-lg theme-card-subtle theme-heading text-xs md:text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"
+            className="px-3.5 py-2 rounded-lg bg-[var(--bg-surface-subtle)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] text-[var(--text-heading)] text-xs md:text-[13px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <span>Buka di Tryit Editor »</span>
+            <span>Buka di TryIt Studio</span>
+            <ChevronRight size={13} />
           </button>
         </div>
 
         {/* Inline Mini Terminal for Example */}
         {exampleRun.isOpen && (
-          <div className="mt-3 rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-950 text-slate-100 shadow-lg">
-            <div className="flex items-center justify-between bg-slate-900 px-4 py-2 text-xs font-mono font-bold">
+          <div className="mt-3 rounded-xl overflow-hidden border border-zinc-800 bg-[#09090b] text-zinc-100">
+            <div className="flex items-center justify-between bg-zinc-900/90 border-b border-zinc-800 px-3.5 py-2 text-[11px] font-mono">
               <div className="flex items-center gap-2">
-                <Terminal size={14} className="text-[#04AA6D]" />
-                <span className="text-slate-200">Terminal Output (Di Tempat):</span>
+                <Terminal size={13} className="accent-text" />
+                <span className="text-zinc-300 font-semibold">Output</span>
               </div>
               <div className="flex items-center gap-3">
                 {exampleRun.executionTime && (
-                  <span className="text-emerald-400 text-[11px]">⏱ {exampleRun.executionTime}</span>
+                  <span className="text-emerald-400 text-[11px]">{exampleRun.executionTime}</span>
                 )}
                 <button
                   onClick={() => setExampleRun((prev) => ({ ...prev, isOpen: false }))}
-                  className="text-slate-400 hover:text-white cursor-pointer"
+                  className="text-zinc-400 hover:text-white cursor-pointer"
                   title="Tutup Terminal"
                 >
-                  <X size={14} />
+                  <X size={13} />
                 </button>
               </div>
             </div>
-            <div className="p-4 font-mono text-xs overflow-x-auto bg-slate-950 shadow-inner">
+            <div className="p-4 font-mono text-xs overflow-x-auto bg-[#09090b]">
               {exampleRun.isError ? (
                 <FriendlyErrorBox rawError={exampleRun.text} language={activeLanguage} codeContext={currentLesson?.codeSnippet} />
               ) : (
-                <pre className="text-emerald-400 leading-relaxed">
+                <pre className="text-zinc-100 leading-relaxed">
                   {exampleRun.text}
                 </pre>
               )}
@@ -738,20 +759,19 @@ export default function W3TutorialReader({
         )}
       </div>
 
-      {/* W3 Exercise Section ("Test Yourself With Exercises") */}
+      {/* Modern Exercise Card */}
       {currentLesson.exercise && (
-        <div className="theme-card rounded-2xl p-6 space-y-4 shadow-md border-t-4 border-t-[#04AA6D]">
-          <div className="flex items-center gap-2 text-[#04AA6D] font-extrabold text-sm uppercase tracking-wider">
-            <Code size={16} />
-            <span>Test Yourself With Exercises</span>
+        <div className="theme-card rounded-2xl p-5 md:p-6 space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md accent-soft border font-mono text-[11px] font-semibold uppercase tracking-wider">
+            <Code size={13} />
+            <span>Interactive Exercise</span>
           </div>
 
-          <h3 className="text-lg font-extrabold theme-heading">Exercise:</h3>
-          <p className="text-sm theme-body leading-relaxed">
+          <p className="text-sm theme-body leading-relaxed font-medium">
             {currentLesson.exercise.instruction}
           </p>
 
-          <div className="bg-slate-100 dark:bg-[#070d19] text-slate-800 dark:text-emerald-400 p-4 rounded-xl border border-slate-200 dark:border-white/10 font-mono text-xs md:text-sm overflow-x-auto shadow-inner">
+          <div className="bg-[#0c0c0e] text-zinc-100 p-4 rounded-xl border border-zinc-800/80 font-mono text-xs md:text-[13px] overflow-x-auto">
             <pre>{currentLesson.exercise.starterCode}</pre>
           </div>
 
