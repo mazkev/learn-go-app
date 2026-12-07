@@ -3,6 +3,7 @@ import {
   Flame,
   Zap,
   Play,
+  Check,
   ChevronRight,
   ChevronDown,
   Compass,
