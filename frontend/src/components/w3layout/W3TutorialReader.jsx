@@ -102,7 +102,7 @@ function RichContentRenderer({ content }) {
   const rawBlocks = normalized.split(/\n\s*\n/);
 
   return (
-    <div className="space-y-5 text-sm md:text-base theme-body leading-relaxed">
+    <div className="space-y-5 text-sm md:text-[15px] theme-body leading-relaxed min-w-0 break-words">
       {rawBlocks.map((block, idx) => {
         const trimmed = block.trim();
         if (!trimmed) return null;
@@ -110,9 +110,9 @@ function RichContentRenderer({ content }) {
         // 1. Heading 3: ### Title
         if (trimmed.startsWith("### ")) {
           return (
-            <div key={idx} className="pt-6 border-b border-slate-200 dark:border-white/[0.08] pb-3">
-              <h2 className="text-xl md:text-2xl font-black theme-heading tracking-tight flex items-center gap-2.5">
-                <span className="w-2 h-6 rounded-full bg-[#04AA6D]" />
+            <div key={idx} className="pt-5 border-b border-[var(--border-subtle)] pb-2.5">
+              <h2 className="font-display text-lg md:text-xl font-bold theme-heading tracking-tight flex items-center gap-2.5">
+                <span className="w-1 h-5 rounded-full bg-[var(--accent)] shrink-0" />
                 <span>{trimmed.replace("### ", "")}</span>
               </h2>
             </div>
@@ -122,8 +122,8 @@ function RichContentRenderer({ content }) {
         // 2. Heading 4: #### Subtitle
         if (trimmed.startsWith("#### ")) {
           return (
-            <h3 key={idx} className="text-base md:text-lg font-bold text-[#04AA6D] pt-4 tracking-tight flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#04AA6D]" />
+            <h3 key={idx} className="text-sm md:text-base font-bold accent-text pt-3 tracking-tight flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
               <span>{trimmed.replace("#### ", "")}</span>
             </h3>
           );
@@ -135,10 +135,10 @@ function RichContentRenderer({ content }) {
           return (
             <div
               key={idx}
-              className="bg-emerald-500/[0.07] dark:bg-emerald-500/[0.1] border-l-4 border-[#04AA6D] p-4 rounded-r-2xl text-xs md:text-sm theme-heading space-y-1.5 my-4 shadow-2xs flex items-start gap-3"
+              className="accent-soft border border-l-[3px] p-3.5 rounded-xl text-xs md:text-sm theme-heading space-y-1.5 my-4 flex items-start gap-3"
             >
-              <Info size={18} className="text-[#04AA6D] shrink-0 mt-0.5" />
-              <div className="flex-1 leading-relaxed">
+              <Info size={16} className="accent-text shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0 leading-relaxed text-[var(--text-body)]">
                 {cleanText.split("\n").map((line, lIdx) => (
                   <p key={lIdx}>{renderInlineFormatted(line)}</p>
                 ))}
@@ -151,8 +151,8 @@ function RichContentRenderer({ content }) {
         if (trimmed.startsWith("```")) {
           const codeLines = trimmed.replace(/```[a-z]*|```/g, "").trim();
           return (
-            <div key={idx} className="my-4">
-              <pre className="bg-slate-100 dark:bg-[#070d19] text-slate-800 dark:text-emerald-400 p-4 rounded-2xl border border-slate-200 dark:border-white/10 font-mono text-xs md:text-sm overflow-x-auto shadow-inner leading-relaxed">
+            <div key={idx} className="my-4 max-w-full">
+              <pre className="bg-[#0c0c0e] text-zinc-100 p-4 rounded-xl border border-zinc-800/80 font-mono text-xs md:text-[13px] overflow-x-auto leading-relaxed">
                 {codeLines}
               </pre>
             </div>
@@ -524,11 +524,15 @@ export default function W3TutorialReader({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-3 md:px-8 py-4 md:py-6 space-y-6 md:space-y-8 relative">
+    <div
+      className={`mx-auto py-4 md:py-6 space-y-6 md:space-y-8 relative min-w-0 break-words ${
+        isSplitEditorOpen ? "max-w-3xl px-4 lg:px-6" : "max-w-4xl px-3 md:px-8"
+      }`}
+    >
       {/* Sticky Reading Scroll Progress Bar */}
-      <div className="sticky top-0 z-30 h-1 bg-slate-200/50 dark:bg-white/5 overflow-hidden -mx-3 md:-mx-8 -mt-4 md:-mt-6 mb-4">
+      <div className="sticky top-0 z-30 h-1 bg-[var(--bg-surface-subtle)] overflow-hidden -mx-4 md:-mx-6 -mt-4 md:-mt-6 mb-4">
         <div
-          className="h-full bg-gradient-to-r from-[#04AA6D] via-teal-400 to-emerald-500 transition-all duration-150 ease-out shadow-xs"
+          className="h-full bg-[var(--accent)] transition-all duration-150 ease-out"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
@@ -549,9 +553,9 @@ export default function W3TutorialReader({
       )}
 
       {/* Top Breadcrumb & Navigation */}
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3.5">
-        <div className="text-xs font-medium text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
-          <span>{currentModule.title}</span>
+      <div className="flex items-center justify-between gap-2.5 flex-wrap border-b border-[var(--border-subtle)] pb-3.5">
+        <div className="text-xs font-medium text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap min-w-0">
+          <span className="truncate max-w-[200px] sm:max-w-none">{currentModule.title}</span>
           <span className="opacity-50">/</span>
           <span className="accent-text font-semibold">{currentLesson.title}</span>
         </div>

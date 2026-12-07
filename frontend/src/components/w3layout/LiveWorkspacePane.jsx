@@ -271,7 +271,11 @@ export default function LiveWorkspacePane({
             isError ? (
               <FriendlyErrorBox rawError={output} language={language} codeContext={code} />
             ) : output ? (
-              <pre className="text-[var(--text-heading)] leading-relaxed whitespace-pre">
+              <pre
+                className={`text-[var(--text-heading)] leading-relaxed ${
+                  isSql ? "whitespace-pre" : "whitespace-pre-wrap break-words"
+                }`}
+              >
                 {output}
               </pre>
             ) : (

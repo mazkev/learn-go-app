@@ -361,7 +361,7 @@ export default function App() {
                   </div>
 
                   {/* Desktop View: Docs Sidebar + Editorial Reader + Split-Pane Live IDE */}
-                  <div className="hidden md:flex flex-1 min-h-0">
+                  <div className="hidden md:flex flex-1 min-w-0 min-h-0">
                     <W3Sidebar
                       currentLessonId={currentLessonId}
                       onSelectLesson={handleSelectLesson}
@@ -370,9 +370,10 @@ export default function App() {
                       onCloseMobile={() => setIsSidebarOpen(false)}
                       modules={activeModules}
                       activeLanguage={activeLanguage}
+                      compact={isSplitEditorOpen}
                     />
 
-                    <main className="flex-1 min-w-0 overflow-y-auto">
+                    <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
                       <W3TutorialReader
                         currentLessonId={currentLessonId}
                         onSelectLesson={handleSelectLesson}
@@ -388,7 +389,7 @@ export default function App() {
                     </main>
 
                     {isSplitEditorOpen && (
-                      <div className="hidden lg:block w-[44%] xl:w-[46%] max-w-[680px] min-w-[380px] shrink-0">
+                      <div className="hidden lg:block w-[38%] xl:w-[40%] max-w-[580px] min-w-[340px] shrink-0">
                         <Suspense fallback={<LoadingSpinner message="Memuat Live Workspace..." />}>
                           <LiveWorkspacePane
                             initialCode={activeWorkspaceCode}

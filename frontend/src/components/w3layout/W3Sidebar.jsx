@@ -11,6 +11,7 @@ export default function W3Sidebar({
   onCloseMobile,
   modules = ROADMAP_MODULES,
   activeLanguage = "go",
+  compact = false,
 }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [collapsedModules, setCollapsedModules] = useState({});
@@ -68,7 +69,9 @@ export default function W3Sidebar({
       )}
 
       <aside
-        className={`fixed lg:sticky top-14 left-0 z-40 w-[276px] h-[calc(100vh-56px)] theme-sidebar overflow-y-auto shrink-0 transition-transform duration-200 shadow-2xl lg:shadow-none ${
+        className={`fixed lg:sticky top-14 left-0 z-40 ${
+          compact ? "w-[236px]" : "w-[272px]"
+        } h-[calc(100vh-56px)] theme-sidebar overflow-y-auto shrink-0 transition-all duration-200 shadow-2xl lg:shadow-none ${
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
