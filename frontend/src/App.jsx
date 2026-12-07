@@ -301,7 +301,7 @@ export default function App() {
       : currentLessonObj?.codeSnippet || langConfig.starterCode || "";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-app)] text-[var(--text-body)]">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[var(--bg-app)] text-[var(--text-body)]">
       {/* Top Navbar */}
       <Navbar
         activeTab={activeTab}
@@ -323,13 +323,13 @@ export default function App() {
       />
 
       {/* Main App Body */}
-      <div className="flex-1 flex min-h-0 pb-14 md:pb-0">
+      <div className="flex-1 flex min-w-0 w-full min-h-0 pb-14 md:pb-0">
         <ErrorBoundary key={`${activeTab}_${activeLanguage}_${isTryItMode}`}>
           {/* Hub 1: Docs + Split-Pane Live Workspace */}
           {activeTab === "tutorial" && (
             <>
               {!isTryItMode ? (
-                <div className="flex-1 flex min-h-0">
+                <div className="flex-1 flex min-w-0 w-full min-h-0">
                   {/* Mobile View: Dedicated Mobile Learning Hub vs Reader */}
                   <div className="flex-1 md:hidden overflow-y-auto">
                     {mobileTutorialMode === "hub" ? (
@@ -361,7 +361,7 @@ export default function App() {
                   </div>
 
                   {/* Desktop View: Docs Sidebar + Editorial Reader + Split-Pane Live IDE */}
-                  <div className="hidden md:flex flex-1 min-w-0 min-h-0">
+                  <div className="hidden md:flex flex-1 min-w-0 w-full min-h-0">
                     <W3Sidebar
                       currentLessonId={currentLessonId}
                       onSelectLesson={handleSelectLesson}

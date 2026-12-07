@@ -203,7 +203,7 @@ function RichContentRenderer({ content }) {
               <span className="w-7 h-7 rounded-full bg-[#04AA6D]/15 text-[#04AA6D] font-black text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
                 {num}
               </span>
-              <div className="flex-1 leading-relaxed text-slate-800 dark:text-slate-200">
+              <div className="flex-1 min-w-0 leading-relaxed text-[var(--text-body)]">
                 {renderInlineFormatted(textOnly)}
               </div>
             </div>
@@ -216,7 +216,7 @@ function RichContentRenderer({ content }) {
           return (
             <div key={idx} className="flex items-start gap-3 pl-2 my-1.5">
               <span className="w-2 h-2 rounded-full bg-[#04AA6D] shrink-0 mt-2" />
-              <div className="flex-1 leading-relaxed text-slate-800 dark:text-slate-200">
+              <div className="flex-1 min-w-0 leading-relaxed text-[var(--text-body)]">
                 {renderInlineFormatted(textOnly)}
               </div>
             </div>
@@ -685,7 +685,7 @@ export default function W3TutorialReader({
       <RichContentRenderer content={currentLesson.content} />
 
       {/* Modern Developer Docs Code Example Card */}
-      <div className="w3-example-box space-y-4">
+      <div className="w3-example-box space-y-4 min-w-0 max-w-full overflow-hidden">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
           <h3 className="text-sm md:text-[15px] font-bold theme-heading flex items-center gap-2">
             <Code size={16} className="accent-text" />
@@ -786,7 +786,7 @@ export default function W3TutorialReader({
 
       {/* Modern Exercise Card */}
       {currentLesson.exercise && (
-        <div className="theme-card rounded-2xl p-5 md:p-6 space-y-4">
+        <div className="theme-card rounded-2xl p-5 md:p-6 space-y-4 min-w-0 max-w-full overflow-hidden">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md accent-soft border font-mono text-[11px] font-semibold uppercase tracking-wider">
             <Code size={13} />
             <span>Interactive Exercise</span>
